@@ -1,57 +1,62 @@
-import { ConfigProvider } from "antd";
-import "./App.css";
-import Router from "./router/Router";
-import { useEffect } from "react";
-import { validateToken } from "./configs/apis/authService";
-import { useNavigate } from "react-router-dom";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.min.css";
-import { routerUrlPathConstants } from "./constants";
-import { getLookupData } from "./views/dashboard/apiServices";
-import { useDispatch } from "react-redux";
-import { saveLookupData } from "./redux/slices/lookup";
+import { lazy, Suspense } from "react";
+import { App as AntApp, ConfigProvider, Spin } from "antd";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { getToken } from "./api";
+import Layout from "./components/Layout";
+import Login from "./pages/Login";
 
-function App() {
-  const navigate = useNavigate();
-  const dispatch = useDispatch()
-  useEffect(() => {
-    validateUserToken();
-    // window.onbeforeunload = () => true;
-    // return () => {
-    //   window.onbeforeunload = null;
-    // };
-  }, []);
+const Overview = lazy(() => import("./pages/Overview"));
+const Members = lazy(() => import("./pages/Members"));
+const Member = lazy(() => import("./pages/Member"));
+const DeletedMembers = lazy(() => import("./pages/DeletedMembers"));
+const Plans = lazy(() => import("./pages/Plans"));
+const Payments = lazy(() => import("./pages/Payments"));
+const Reviews = lazy(() => import("./pages/Reviews"));
+const Notifications = lazy(() => import("./pages/Notifications"));
+const Settings = lazy(() => import("./pages/Settings"));
 
-  const validateUserToken = async () => {
-    let response = await validateToken();
-    console.log({response});
-    if (response.status == 'success') {
-      // toast.error("Tokens Expired, Please LogIn again.");
-        let response = await getLookupData();
-        if(response?.status == 200){
-          dispatch(saveLookupData(response?.data?.lookupData[0]))
-        } 
-      navigate('/dashboard');
-    }else{
-      navigate('/login');
-    }
-  };
+const theme = {
+  token: {
+    colorPrimary: "#c4223c",
+    colorLink: "#a31c36",
+    colorLinkHover: "#c4223c",
+    borderRadius: 8,
+    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  },
+  components: { Layout: { headerBg: "#fff", siderBg: "#fff", triggerBg: "#fff", bodyBg: "#f4f5f7" } },
+};
+
+/** The server checks every call; this only avoids showing an empty page. */
+const SignedIn = ({ children }) => (getToken() ? children : <Navigate to="/login" replace />);
+
+export default function App() {
   return (
-    <ConfigProvider
-      theme={{
-        token: {
-          colorPrimary: "#ff0057",
-          borderRadius: 2,
-          fontFamily: "Poppins",
-        },
-      }}
-    >
-      <ToastContainer />
-      <div className="App">
-        <Router />
-      </div>
+    <ConfigProvider theme={theme}>
+      <AntApp>
+        <Suspense fallback={<Spin size="large" style={{ display: "block", margin: "30vh auto" }} />}>
+          <Routes>
+            <Route path="/login" element={getToken() ? <Navigate to="/" replace /> : <Login />} />
+            <Route
+              element={
+                <SignedIn>
+                  <Layout />
+                </SignedIn>
+              }
+            >
+              <Route path="/" element={<Overview />} />
+              <Route path="/members" element={<Members />} />
+              <Route path="/members/:id" element={<Member />} />
+              <Route path="/deleted-members" element={<DeletedMembers />} />
+              <Route path="/plans" element={<Plans />} />
+              <Route path="/payments" element={<Payments />} />
+              <Route path="/feedback" element={<Reviews />} />
+              <Route path="/notifications" element={<Notifications />} />
+              <Route path="/settings" element={<Settings />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </AntApp>
     </ConfigProvider>
   );
 }
-
-export default App;
