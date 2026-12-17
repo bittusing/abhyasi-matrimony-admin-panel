@@ -20,10 +20,11 @@ export default function DataTable({
   rowKey = "_id",
   ...table
 }) {
-  const phone = Grid.useBreakpoint().md === false;
+  // Cards on phones and tablets, a table from laptop width up
+  const compact = Grid.useBreakpoint().lg === false;
   const keyOf = (row) => (typeof rowKey === "function" ? rowKey(row) : row[rowKey]);
 
-  if (phone && renderCard) {
+  if (compact && renderCard) {
     return (
       <div className="card-list">
         {!rows && loading ? (
@@ -32,7 +33,7 @@ export default function DataTable({
           <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={empty} />
         ) : (
           <Spin spinning={Boolean(loading)}>
-            <div className="card-list">
+            <div className="card-grid">
               {rows.map((row) => (
                 <div
                   key={keyOf(row)}
@@ -60,8 +61,8 @@ export default function DataTable({
       columns={columns}
       dataSource={rows}
       loading={loading}
-      sticky={{ offsetHeader: 64 }}
-      scroll={{ x: "max-content" }}
+      size="middle"
+      scroll={{ x: true }}
       rowClassName={onRowClick ? "row-link" : undefined}
       onRow={onRowClick ? (row) => ({ onClick: () => onRowClick(row) }) : undefined}
       locale={{ emptyText: <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={empty} /> }}

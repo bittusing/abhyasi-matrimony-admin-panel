@@ -36,10 +36,7 @@ function PlanCard({ plan, counts, flags, onEdit }) {
           <div className="plan-name">{plan.planName}</div>
           <div className="muted small">{plan.currency === "INR" ? "Members in India" : "Members abroad"}</div>
         </div>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>
-          {plan.isPopular && <Tag color="gold">Most popular</Tag>}
-          <Pill tone={plan.isActive ? "good" : "neutral"}>{plan.isActive ? "On sale" : "Hidden"}</Pill>
-        </div>
+        <Pill tone={plan.isActive ? "good" : "neutral"}>{plan.isActive ? "On sale" : "Hidden"}</Pill>
       </div>
       <div className="plan-price">
         {formatMoney(plan.membershipAmount, plan.currency)} <small>for {months(plan.duration)}</small>

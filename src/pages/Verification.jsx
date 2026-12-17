@@ -56,7 +56,7 @@ function Review({ id, onDone }) {
               Verify member
             </Button>
             <Link to={`/members/${id}`}>
-              <Button icon={<UserOutlined />}>Full profile</Button>
+              <Button className="label-wide" icon={<UserOutlined />}>Full profile</Button>
             </Link>
             <Button danger icon={<DeleteOutlined />} onClick={remove} aria-label="Delete member" />
           </div>
@@ -64,7 +64,7 @@ function Review({ id, onDone }) {
         <Descriptions
           style={{ marginTop: 16 }}
           size="small"
-          column={{ xs: 1, sm: 2, xl: 3 }}
+          column={{ xs: 1, sm: 2, md: 2, lg: 2, xl: 2, xxl: 3 }}
           items={shown([
             ["Gender", genderOf(member.gender)],
             ["Age", ageOf(critical.dob) ? `${ageOf(critical.dob)} years (${critical.dob})` : critical.dob],
@@ -88,7 +88,7 @@ function Review({ id, onDone }) {
         <Card className="panel" title={`Photos (${member.profilePic?.length || 0})`}>
           {member.profilePic?.length ? (
             <Image.PreviewGroup>
-              <div className="photo-grid">
+              <div className="photo-grid small-tiles">
                 {member.profilePic.map((photo) => (
                   <div key={photo.id} className="photo-tile">
                     <Image src={photoUrl(id, photo.id, 480)} preview={{ src: photoUrl(id, photo.id, 1080) }} alt={photo.primary ? "Main photo" : "Photo"} />

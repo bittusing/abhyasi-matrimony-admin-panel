@@ -40,9 +40,9 @@ export default function Photos() {
           value={values.status}
           onChange={(status) => change({ status })}
           options={[
-            { value: "all", label: "All members" },
-            { value: "pending", label: "Waiting for verification" },
-            { value: "verified", label: "Verified members" },
+            { value: "all", label: "All" },
+            { value: "pending", label: "Waiting" },
+            { value: "verified", label: "Verified" },
           ]}
         />
       </div>

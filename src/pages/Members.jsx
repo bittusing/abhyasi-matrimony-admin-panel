@@ -13,9 +13,9 @@ import useLoad from "../useLoad";
 
 const STATUSES = [
   { value: "", label: "All" },
-  { value: "pending", label: "Waiting for you" },
+  { value: "pending", label: "Waiting" },
   { value: "verified", label: "Verified" },
-  { value: "incomplete", label: "Form incomplete" },
+  { value: "incomplete", label: "Incomplete" },
 ];
 const FILTERS = [
   { name: "gender", label: "Gender", options: [{ value: "", label: "Men and women" }, { value: "M", label: "Men" }, { value: "F", label: "Women" }] },
@@ -42,6 +42,7 @@ const columns = [
   { title: "Member", fixed: "left", render: (_, member) => <MemberCell member={member} /> },
   {
     title: "Details",
+    responsive: ["xl"],
     render: (_, member) => (
       <>
         {detailsOf(member) || "–"}
@@ -54,7 +55,7 @@ const columns = [
     render: (_, member) => (
       <>
         <span className="nowrap">{phoneOf(member)}</span>
-        <div className="muted small">{member.email}</div>
+        <div className="muted small email">{member.email}</div>
       </>
     ),
   },
@@ -76,7 +77,7 @@ const columns = [
     render: (_, { createdAt, lastActiveAt }) => (
       <>
         <span className="nowrap">{formatDate(createdAt)}</span>
-        <div className="muted small nowrap">active {timeAgo(lastActiveAt)}</div>
+        {lastActiveAt && <div className="muted small nowrap">active {timeAgo(lastActiveAt)}</div>}
       </>
     ),
   },

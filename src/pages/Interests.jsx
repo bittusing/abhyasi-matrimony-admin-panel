@@ -24,7 +24,6 @@ const StatusPill = ({ status, superInterest }) => (
 const columns = [
   { title: "Sent", dataIndex: "createdAt", render: (date) => <span className="nowrap">{formatTime(date)}</span> },
   { title: "From", dataIndex: "from", render: (member) => <MemberLink member={member} withPhone={false} /> },
-  { title: "", key: "arrow", width: 32, render: () => <ArrowRightOutlined className="faint" /> },
   { title: "To", dataIndex: "to", render: (member) => <MemberLink member={member} withPhone={false} /> },
   { title: "Status", render: (_, row) => <StatusPill {...row} /> },
   { title: "Answered", render: (_, { status, updatedAt }) => (status === "new" ? <span className="faint">–</span> : <span className="nowrap">{timeAgo(updatedAt)}</span>) },

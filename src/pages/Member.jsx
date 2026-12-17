@@ -65,7 +65,7 @@ const filled = (section) =>
     .map(([key, value]) => [titleOf(key), readable(value)])
     .filter(([, value]) => value);
 
-const Details = ({ title, rows, columns = { xs: 1, sm: 2 } }) =>
+const Details = ({ title, rows, columns = { xs: 1, sm: 1, md: 2, lg: 2, xl: 2, xxl: 3 } }) =>
   rows.length > 0 && (
     <Card className="panel" title={title} size="small">
       <Descriptions size="small" column={columns} items={rows.map(([label, value]) => ({ key: label, label, children: value || "–" }))} />
@@ -257,7 +257,7 @@ export default function Member() {
 
   const photoGrid = photos.length ? (
     <Image.PreviewGroup>
-      <div className="photo-grid">
+      <div className="photo-grid small-tiles">
         {photos.map((photo) => (
           <div key={photo.id} className="photo-tile">
             <Image src={photoUrl(id, photo.id, 480)} preview={{ src: photoUrl(id, photo.id, 1080) }} alt={photo.primary ? "Main photo" : "Photo"} />
@@ -417,7 +417,7 @@ export default function Member() {
               title="Aadhaar details"
               style={{ marginTop: 20 }}
               size="small"
-              column={{ xs: 1, sm: 2 }}
+              column={{ xs: 1, sm: 2, md: 2, lg: 2, xl: 2, xxl: 2 }}
               items={[
                 ["Name", member.kyc.name],
                 ["Date of birth", member.kyc.dateOfBirth],
@@ -499,7 +499,7 @@ export default function Member() {
                 )}
                 {member.kycStatus === "verified" && <Tag color="blue">Aadhaar verified</Tag>}
                 {member.photoPrivacy && member.photoPrivacy !== "all" && <Tag>Photos: {readable(member.photoPrivacy)}</Tag>}
-                <Tag>Active {timeAgo(member.lastActiveAt)}</Tag>
+                {member.lastActiveAt && <Tag>Active {timeAgo(member.lastActiveAt)}</Tag>}
               </div>
             </div>
             <div className="hero-actions">

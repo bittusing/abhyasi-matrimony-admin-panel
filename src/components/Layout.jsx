@@ -98,6 +98,10 @@ export default function Layout() {
   const section = `/${pathname.split("/")[1]}`;
 
   useEffect(() => setMenuOpen(false), [pathname]);
+  // Below 1200px the menu starts small, so that lists keep their room
+  useEffect(() => {
+    if (screens.xl !== undefined) setCollapsed(!screens.xl || localStorage.getItem("abhyasi-admin-menu") === "small");
+  }, [screens.xl]);
   useEffect(() => {
     document.title = `${titles[section] || "Member"} | Admin | Abhyasi Matrimony`;
   }, [section]);

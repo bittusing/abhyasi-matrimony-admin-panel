@@ -33,7 +33,7 @@ function SearchBox({ value = "", onSearch, placeholder, width = 300 }) {
 export default function FilterBar({ search, filters = [], values, onChange, onReset, extra, children }) {
   const phone = Grid.useBreakpoint().md === false;
   const [open, setOpen] = useState(false);
-  const chosen = filters.filter(({ name, initial = "" }) => (values[name] ?? "") !== initial).length;
+  const chosen = filters.filter(({ name, initial = "" }) => (values[name] || initial) !== initial).length;
 
   const select = ({ name, label, options, width, initial = "" }) => (
     <Select
