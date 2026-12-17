@@ -1,58 +1,51 @@
-import { useEffect, useState } from "react";
-import { Avatar, Button, Input, Select, Table, Tag } from "antd";
+import { Button, Segmented } from "antd";
 import { DownloadOutlined } from "@ant-design/icons";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { download, photoUrl } from "../api";
+import { useNavigate } from "react-router-dom";
+import { download } from "../api";
+import { MemberCell, StatusTag } from "../components/bits";
+import DataTable from "../components/DataTable";
+import FilterBar from "../components/FilterBar";
 import Page from "../components/Page";
 import useAction from "../components/useAction";
-import { ageOf, formatDate, phoneOf, profileCode, statusOf } from "../format";
+import useListParams from "../components/useListParams";
+import { ageOf, formatDate, genderOf, phoneOf, timeAgo } from "../format";
 import useLoad from "../useLoad";
 
-const filters = [
+const STATUSES = [
+  { value: "", label: "All" },
+  { value: "pending", label: "Waiting for you" },
+  { value: "verified", label: "Verified" },
+  { value: "incomplete", label: "Form incomplete" },
+];
+const FILTERS = [
+  { name: "gender", label: "Gender", options: [{ value: "", label: "Men and women" }, { value: "M", label: "Men" }, { value: "F", label: "Women" }] },
+  { name: "plan", label: "Plan", options: [{ value: "", label: "Any plan" }, { value: "active", label: "Running plan" }, { value: "none", label: "No plan" }] },
+  { name: "photo", label: "Photo", options: [{ value: "", label: "With or without photo" }, { value: "yes", label: "Has a photo" }, { value: "no", label: "No photo" }], width: 190 },
+  { name: "spotlight", label: "Spotlight", options: [{ value: "", label: "Spotlight: any" }, { value: "active", label: "In spotlight now" }] },
+  { name: "kyc", label: "Aadhaar", options: [{ value: "", label: "Aadhaar: any" }, { value: "verified", label: "Aadhaar verified" }, { value: "pending", label: "Aadhaar not verified" }] },
   {
-    name: "status",
-    any: "Any status",
+    name: "sort",
+    label: "Order",
+    initial: "newest",
     options: [
-      { value: "pending", label: "Waiting for you" },
-      { value: "verified", label: "Verified" },
-      { value: "incomplete", label: "Form incomplete" },
+      { value: "newest", label: "Newest first" },
+      { value: "oldest", label: "Oldest first" },
+      { value: "active", label: "Last active first" },
+      { value: "name", label: "Name A to Z" },
     ],
   },
-  { name: "gender", any: "Men and women", options: [{ value: "M", label: "Men" }, { value: "F", label: "Women" }] },
-  { name: "plan", any: "With or without plan", options: [{ value: "active", label: "Running plan" }, { value: "none", label: "No plan" }] },
-  { name: "kyc", any: "Aadhaar: any", options: [{ value: "verified", label: "Aadhaar verified" }, { value: "pending", label: "Aadhaar not verified" }] },
-];
-const sorts = [
-  { value: "newest", label: "Newest first" },
-  { value: "oldest", label: "Oldest first" },
-  { value: "active", label: "Last active first" },
-  { value: "name", label: "Name A to Z" },
 ];
 
+const detailsOf = ({ gender, dob, labels = {} }) => [genderOf(gender), ageOf(dob) && `${ageOf(dob)} yrs`, labels.city].filter(Boolean).join(" · ");
+
 const columns = [
-  {
-    title: "Member",
-    render: (_, { _id, name, heartsId, photoId }) => (
-      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-        <Avatar size={44} shape="square" src={photoId && photoUrl(_id, photoId, 160)} style={{ flexShrink: 0 }}>
-          {(name || "?").charAt(0).toUpperCase()}
-        </Avatar>
-        <div>
-          <Link to={`/members/${_id}`} onClick={(event) => event.stopPropagation()}>
-            {name || "No name"}
-          </Link>
-          <div style={{ color: "#5b6372", fontSize: 13 }}>{profileCode(heartsId)}</div>
-        </div>
-      </div>
-    ),
-  },
+  { title: "Member", fixed: "left", render: (_, member) => <MemberCell member={member} /> },
   {
     title: "Details",
-    responsive: ["md"],
-    render: (_, { gender, dob, labels }) => (
+    render: (_, member) => (
       <>
-        {[{ M: "Male", F: "Female" }[gender], ageOf(dob) && `${ageOf(dob)} years`].filter(Boolean).join(", ") || "–"}
-        <div style={{ color: "#5b6372", fontSize: 13 }}>{[labels.city, labels.occupation].filter(Boolean).join(" · ")}</div>
+        {detailsOf(member) || "–"}
+        <div className="muted small">{[member.labels?.occupation, member.labels?.maritalStatus].filter(Boolean).join(" · ")}</div>
       </>
     ),
   },
@@ -60,109 +53,96 @@ const columns = [
     title: "Contact",
     render: (_, member) => (
       <>
-        {phoneOf(member)}
-        <div style={{ color: "#5b6372", fontSize: 13, wordBreak: "break-all" }}>{member.email}</div>
+        <span className="nowrap">{phoneOf(member)}</span>
+        <div className="muted small">{member.email}</div>
       </>
     ),
   },
-  {
-    title: "Status",
-    render: (_, member) => {
-      const { color, text, step } = statusOf(member);
-      return (
-        <>
-          <Tag color={color}>{text}</Tag>
-          {step && <div style={{ color: "#5b6372", fontSize: 13 }}>at {step}</div>}
-        </>
-      );
-    },
-  },
+  { title: "Status", render: (_, member) => <StatusTag member={member} withStep /> },
   {
     title: "Plan",
-    responsive: ["lg"],
     render: (_, { hasPlan, planName, memberShipExpiryDate }) =>
       hasPlan ? (
         <>
           {planName}
-          <div style={{ color: "#5b6372", fontSize: 13 }}>till {formatDate(memberShipExpiryDate)}</div>
+          <div className="muted small">till {formatDate(memberShipExpiryDate)}</div>
         </>
       ) : (
-        "–"
+        <span className="faint">–</span>
       ),
   },
-  { title: "Joined", dataIndex: "createdAt", responsive: ["lg"], render: formatDate },
+  {
+    title: "Joined",
+    render: (_, { createdAt, lastActiveAt }) => (
+      <>
+        <span className="nowrap">{formatDate(createdAt)}</span>
+        <div className="muted small nowrap">active {timeAgo(lastActiveAt)}</div>
+      </>
+    ),
+  },
 ];
 
 export default function Members() {
   const navigate = useNavigate();
-  // Kept in the address, so that coming back from a member shows the same list
-  const [params, setParams] = useSearchParams();
-  const values = Object.fromEntries(params);
-  const { data, error, loading, reload } = useLoad("members", { limit: 20, ...values });
+  const { values, page, limit, change, setPage } = useListParams({ limit: 20 });
+  const { data, error, loading, reload } = useLoad("members", { ...values, page, limit });
   const { run, busy } = useAction();
-  const [search, setSearch] = useState(values.q || "");
-
-  const change = (changes) => {
-    const next = Object.entries({ ...values, page: undefined, ...changes }).filter(([, value]) => value);
-    setParams(Object.fromEntries(next), { replace: true });
-  };
-
-  useEffect(() => {
-    if (search.trim() === (values.q || "")) return undefined;
-    const timer = setTimeout(() => change({ q: search.trim() }), 350);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
 
   const exportList = () =>
     run(async () => {
-      const { page, ...chosen } = values;
+      const { page: _page, limit: _limit, ...chosen } = values;
       await download("members/export", chosen, `abhyasi-members-${new Date().toLocaleDateString("en-CA")}.csv`);
       return { message: "The file is in your downloads." };
     });
+  const reset = () => change(Object.fromEntries(FILTERS.map(({ name }) => [name, undefined])));
 
   return (
     <Page
       title="Members"
+      subtitle="Everyone who registered: search, filter and open a profile."
       error={error}
       onRetry={reload}
       extra={
         <Button icon={<DownloadOutlined />} loading={busy} disabled={!data?.total} onClick={exportList}>
-          Download list (CSV)
+          Download CSV
         </Button>
       }
     >
-      <div className="filters">
-        <Input.Search allowClear placeholder="Name, phone, email or profile ID" value={search} onChange={(event) => setSearch(event.target.value)} style={{ width: 290 }} />
-        {filters.map(({ name, any, options }) => (
-          <Select
-            key={name}
-            aria-label={any}
-            value={values[name] || ""}
-            onChange={(value) => change({ [name]: value })}
-            options={[{ value: "", label: any }, ...options]}
-            style={{ width: 180 }}
-          />
-        ))}
-        <Select aria-label="Order" value={values.sort || "newest"} onChange={(sort) => change({ sort })} options={sorts} style={{ width: 170 }} />
-      </div>
-      <Table
-        rowKey="_id"
+      <FilterBar
+        search={{ value: values.q || "", onSearch: (q) => change({ q }), placeholder: "Name, phone, email or profile ID" }}
+        filters={FILTERS}
+        values={values}
+        onChange={change}
+        onReset={reset}
+      >
+        <div className="filter-tabs">
+          <Segmented value={values.status || ""} onChange={(status) => change({ status })} options={STATUSES} />
+        </div>
+      </FilterBar>
+      <DataTable
         columns={columns}
-        dataSource={data?.members}
+        rows={data?.members}
+        total={data?.total}
         loading={loading}
-        rowClassName="row-link"
-        onRow={({ _id }) => ({ onClick: () => navigate(`/members/${_id}`) })}
-        scroll={{ x: "max-content" }}
-        locale={{ emptyText: "No member matches these filters." }}
-        pagination={{
-          current: Number(values.page) || 1,
-          pageSize: 20,
-          total: data?.total,
-          showSizeChanger: false,
-          showTotal: (total) => `${total.toLocaleString("en-IN")} ${total === 1 ? "member" : "members"}`,
-          onChange: (page) => change({ page: String(page) }),
-        }}
+        page={page}
+        limit={limit}
+        onPage={setPage}
+        onRowClick={({ _id }) => navigate(`/members/${_id}`)}
+        empty="No member matches these filters."
+        renderCard={(member) => (
+          <>
+            <div className="list-card-top">
+              <MemberCell member={member} size={48} />
+              <StatusTag member={member} />
+            </div>
+            <div className="list-card-lines">
+              <span>{detailsOf(member) || "No details yet"}</span>
+              <span>
+                {phoneOf(member)} · joined {formatDate(member.createdAt)}
+              </span>
+            </div>
+          </>
+        )}
       />
     </Page>
   );

@@ -2,6 +2,8 @@ const API = (process.env.REACT_APP_APIURL || "http://localhost:3856/api/").repla
 /** Photos and ID proofs are addressed from the root of the backend. */
 export const BACKEND = API.replace(/\/api$/, "");
 const TOKEN_KEY = "abhyasi-admin-token";
+/** The members' website, for the "Open website" links. */
+export const SITE_URL = (process.env.REACT_APP_SITEURL || "https://www.abhyasimatrimony.com").replace(/\/+$/, "");
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (token) => (token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY));

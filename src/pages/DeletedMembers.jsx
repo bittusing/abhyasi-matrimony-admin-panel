@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { Pill } from "../components/bits";
+import DataTable from "../components/DataTable";
 import Page from "../components/Page";
-import PagedTable from "../components/PagedTable";
+import useListParams from "../components/useListParams";
 import { formatDate, phoneOf, profileCode } from "../format";
 import useLoad from "../useLoad";
 
@@ -14,21 +15,67 @@ const reasons = {
   6: "Privacy",
   7: "Other",
 };
+const reasonOf = ({ reasonForDeletion, deletionComment }) => [reasons[reasonForDeletion], deletionComment].filter(Boolean).join(": ") || "–";
+const By = ({ deletedBy }) => <Pill tone={deletedBy === "admin" ? "brand" : "neutral"}>{deletedBy === "admin" ? "Admin" : "Member"}</Pill>;
 
 const columns = [
-  { title: "Name", dataIndex: "name", render: (name, { heartsId }) => <>{name || "No name"}<div style={{ color: "#5b6372", fontSize: 13 }}>{profileCode(heartsId)}</div></> },
-  { title: "Contact", render: (_, member) => <>{phoneOf(member)}<div style={{ color: "#5b6372", fontSize: 13 }}>{member.email}</div></> },
-  { title: "Deleted on", dataIndex: "deletedAt", render: formatDate },
-  { title: "By", dataIndex: "deletedBy", render: (by) => (by === "admin" ? "Admin" : "Member") },
-  { title: "Reason", render: (_, { reasonForDeletion, deletionComment }) => [reasons[reasonForDeletion], deletionComment].filter(Boolean).join(": ") || "–" },
+  {
+    title: "Member",
+    dataIndex: "name",
+    render: (name, { heartsId }) => (
+      <>
+        <b>{name || "No name"}</b>
+        <div className="muted small">{profileCode(heartsId)}</div>
+      </>
+    ),
+  },
+  {
+    title: "Contact",
+    render: (_, member) => (
+      <>
+        <span className="nowrap">{phoneOf(member)}</span>
+        <div className="muted small">{member.email}</div>
+      </>
+    ),
+  },
+  { title: "Joined", dataIndex: "createdAt", render: (date) => <span className="nowrap">{formatDate(date)}</span> },
+  { title: "Deleted on", dataIndex: "deletedAt", render: (date) => <span className="nowrap">{formatDate(date)}</span> },
+  { title: "By", render: (_, row) => <By {...row} /> },
+  { title: "Reason", render: (_, row) => <div style={{ maxWidth: 420 }}>{reasonOf(row)}</div> },
 ];
 
 export default function DeletedMembers() {
-  const [page, setPage] = useState(1);
-  const { data, error, loading, reload } = useLoad("deletedMembers", { page, limit: 20 });
+  const { page, limit, setPage } = useListParams({ limit: 20 });
+  const { data, error, loading, reload } = useLoad("deletedMembers", { page, limit });
   return (
-    <Page title="Deleted members" error={error} onRetry={reload}>
-      <PagedTable columns={columns} dataSource={data?.members} data={data} loading={loading} page={page} onPage={setPage} locale={{ emptyText: "No member has been deleted." }} />
+    <Page title="Deleted members" subtitle="Profiles removed by the member or by an admin, newest first." error={error} onRetry={reload}>
+      <DataTable
+        columns={columns}
+        rows={data?.members}
+        total={data?.total}
+        loading={loading}
+        page={page}
+        limit={limit}
+        onPage={setPage}
+        empty="No member has been deleted."
+        renderCard={(row) => (
+          <>
+            <div className="list-card-top">
+              <div>
+                <b>{row.name || "No name"}</b>
+                <div className="muted small">{profileCode(row.heartsId)}</div>
+              </div>
+              <By {...row} />
+            </div>
+            <div className="list-card-lines">
+              <span>{reasonOf(row)}</span>
+              <span>
+                {phoneOf(row)} · deleted {formatDate(row.deletedAt)}
+              </span>
+            </div>
+          </>
+        )}
+      />
     </Page>
   );
 }

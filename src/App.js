@@ -4,27 +4,21 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { getToken } from "./api";
 import Layout from "./components/Layout";
 import Login from "./pages/Login";
+import { theme } from "./theme";
 
 const Overview = lazy(() => import("./pages/Overview"));
 const Members = lazy(() => import("./pages/Members"));
 const Member = lazy(() => import("./pages/Member"));
+const Verification = lazy(() => import("./pages/Verification"));
+const Photos = lazy(() => import("./pages/Photos"));
+const Interests = lazy(() => import("./pages/Interests"));
 const DeletedMembers = lazy(() => import("./pages/DeletedMembers"));
 const Plans = lazy(() => import("./pages/Plans"));
 const Payments = lazy(() => import("./pages/Payments"));
 const Reviews = lazy(() => import("./pages/Reviews"));
+const SuccessStories = lazy(() => import("./pages/SuccessStories"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const Settings = lazy(() => import("./pages/Settings"));
-
-const theme = {
-  token: {
-    colorPrimary: "#c4223c",
-    colorLink: "#a31c36",
-    colorLinkHover: "#c4223c",
-    borderRadius: 8,
-    fontFamily: "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
-  },
-  components: { Layout: { headerBg: "#fff", siderBg: "#fff", triggerBg: "#fff", bodyBg: "#f4f5f7" } },
-};
 
 /** The server checks every call; this only avoids showing an empty page. */
 const SignedIn = ({ children }) => (getToken() ? children : <Navigate to="/login" replace />);
@@ -46,10 +40,14 @@ export default function App() {
               <Route path="/" element={<Overview />} />
               <Route path="/members" element={<Members />} />
               <Route path="/members/:id" element={<Member />} />
+              <Route path="/verification" element={<Verification />} />
+              <Route path="/photos" element={<Photos />} />
+              <Route path="/interests" element={<Interests />} />
               <Route path="/deleted-members" element={<DeletedMembers />} />
               <Route path="/plans" element={<Plans />} />
               <Route path="/payments" element={<Payments />} />
               <Route path="/feedback" element={<Reviews />} />
+              <Route path="/success-stories" element={<SuccessStories />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/settings" element={<Settings />} />
             </Route>

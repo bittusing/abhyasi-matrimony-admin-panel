@@ -8,6 +8,22 @@ export const formatMoney = (amount, currency) =>
 export const profileCode = (heartsId) => (heartsId ? `ABH-${heartsId}` : "–");
 export const phoneOf = ({ countryCode, phoneNumber } = {}) => [countryCode, phoneNumber].filter(Boolean).join(" ") || "–";
 
+export const genderOf = (gender) => ({ M: "Male", F: "Female" })[gender];
+export const initialOf = (name) => (name || "?").trim().charAt(0).toUpperCase() || "?";
+export const plural = (count, one, many = `${one}s`) => `${Number(count || 0).toLocaleString("en-IN")} ${count === 1 ? one : many}`;
+export const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
+
+/** "5 min ago", "3 days ago", then the date */
+export const timeAgo = (date) => {
+  if (!date) return "–";
+  const seconds = Math.max(0, (Date.now() - new Date(date).getTime()) / 1000);
+  if (seconds < 60) return "just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
+  if (seconds < 30 * 86400) return plural(Math.floor(seconds / 86400), "day") + " ago";
+  return formatDate(date);
+};
+
 export const ageOf = (dob) => {
   if (!dob) return null;
   const birth = new Date(dob);
@@ -28,8 +44,9 @@ const STEPS = {
 };
 
 /** Where a member is between registering and being visible to others */
-export const statusOf = ({ isVerified, screenName = "" }) => {
-  if (isVerified) return { color: "green", text: "Verified" };
-  if (screenName.toLowerCase() === "underverification") return { color: "gold", text: "Waiting for you" };
-  return { color: "default", text: "Form incomplete", step: STEPS[screenName.toLowerCase()] || "Not started" };
+export const statusOf = ({ isVerified, screenName } = {}) => {
+  const screen = String(screenName || "").toLowerCase();
+  if (isVerified) return { color: "green", tone: "good", text: "Verified" };
+  if (screen === "underverification") return { color: "gold", tone: "warning", text: "Waiting for you" };
+  return { color: "default", tone: "neutral", text: "Form incomplete", step: STEPS[screen] || "Not started" };
 };

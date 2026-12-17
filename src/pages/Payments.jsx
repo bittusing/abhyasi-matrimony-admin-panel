@@ -1,46 +1,71 @@
-import { Segmented, Tag } from "antd";
-import { useSearchParams } from "react-router-dom";
-import MemberLink from "../components/MemberLink";
+import { Segmented } from "antd";
+import { MemberLink, Pill } from "../components/bits";
+import DataTable from "../components/DataTable";
 import Page from "../components/Page";
-import PagedTable from "../components/PagedTable";
+import useListParams from "../components/useListParams";
 import { formatMoney, formatTime } from "../format";
 import useLoad from "../useLoad";
 
-const statusColor = { PAID: "green", FAILED: "red" };
+const StatusPill = ({ order_status, gateway_type }) =>
+  gateway_type === "FREE" ? (
+    <Pill tone="brand">Free plan started</Pill>
+  ) : (
+    <Pill tone={order_status === "PAID" ? "good" : order_status === "FAILED" ? "critical" : "neutral"}>
+      {order_status === "PAID" ? "Paid" : order_status === "FAILED" ? "Failed" : "Not completed"}
+    </Pill>
+  );
+const amountOf = ({ order_amount, order_currency }) => formatMoney(order_amount || 0, order_currency);
+
 const columns = [
-  { title: "Date", dataIndex: "timeStamp", render: formatTime },
+  { title: "Date", dataIndex: "timeStamp", render: (date) => <span className="nowrap">{formatTime(date)}</span> },
   { title: "Member", dataIndex: "member", render: (member) => <MemberLink member={member} /> },
   { title: "Plan", dataIndex: ["notes", "plan_name"], render: (name) => name || "–" },
-  { title: "Amount", render: (_, { order_amount, order_currency }) => formatMoney(order_amount || 0, order_currency) },
-  {
-    title: "Status",
-    render: (_, { order_status, gateway_type }) =>
-      gateway_type === "FREE" ? <Tag color="blue">Free plan started</Tag> : <Tag color={statusColor[order_status] || "default"}>{order_status === "PAID" ? "Paid" : order_status === "FAILED" ? "Failed" : "Not completed"}</Tag>,
-  },
-  { title: "Payment ID", render: (_, row) => row.payment_details?.paymentId || row.gateway_order_id || "–" },
+  { title: "Amount", align: "right", render: (_, row) => <b>{amountOf(row)}</b> },
+  { title: "Status", render: (_, row) => <StatusPill {...row} /> },
+  { title: "Payment ID", render: (_, row) => <span className="muted small">{row.payment_details?.paymentId || row.gateway_order_id || "–"}</span> },
 ];
 
 export default function Payments() {
-  const [params, setParams] = useSearchParams();
-  const type = params.get("type") || "";
-  const page = Number(params.get("page")) || 1;
-  const { data, error, loading, reload } = useLoad("payments", { type, page, limit: 20 });
-  const change = (next) => setParams(Object.fromEntries(Object.entries(next).filter(([, value]) => value)), { replace: true });
+  const { values, page, limit, change, setPage } = useListParams({ limit: 20 });
+  const { data, error, loading, reload } = useLoad("payments", { type: values.type, page, limit });
 
   return (
-    <Page
-      title="Payments"
-      error={error}
-      onRetry={reload}
-      extra={
+    <Page title="Payments" subtitle="Paid plans and free plans that members started, newest first." error={error} onRetry={reload}>
+      <div className="filter-bar">
         <Segmented
-          value={type}
-          onChange={(value) => change({ type: value })}
-          options={[{ value: "", label: "All" }, { value: "paid", label: "Paid plans" }, { value: "free", label: "Free plans" }]}
+          value={values.type || ""}
+          onChange={(type) => change({ type })}
+          options={[
+            { value: "", label: "All" },
+            { value: "paid", label: "Paid plans" },
+            { value: "free", label: "Free plans" },
+          ]}
         />
-      }
-    >
-      <PagedTable columns={columns} dataSource={data?.payments} data={data} loading={loading} page={page} onPage={(next) => change({ type, page: String(next) })} locale={{ emptyText: "No payments yet." }} />
+      </div>
+      <DataTable
+        columns={columns}
+        rows={data?.payments}
+        total={data?.total}
+        loading={loading}
+        page={page}
+        limit={limit}
+        onPage={setPage}
+        empty="No payments yet."
+        renderCard={(row) => (
+          <>
+            <div className="list-card-top">
+              <MemberLink member={row.member} />
+              <b>{amountOf(row)}</b>
+            </div>
+            <div className="list-card-lines">
+              <span>{row.notes?.plan_name || "Plan"}</span>
+              <span>
+                <StatusPill {...row} /> · {formatTime(row.timeStamp)}
+              </span>
+            </div>
+          </>
+        )}
+      />
     </Page>
   );
 }
