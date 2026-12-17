@@ -117,7 +117,7 @@ export default function Members() {
   const exportList = () =>
     run(async () => {
       const { page, ...chosen } = values;
-      await download("members/export", chosen, `abhyasi-members-${new Date().toISOString().slice(0, 10)}.csv`);
+      await download("members/export", chosen, `abhyasi-members-${new Date().toLocaleDateString("en-CA")}.csv`);
       return { message: "The file is in your downloads." };
     });
 
