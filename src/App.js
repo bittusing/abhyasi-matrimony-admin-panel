@@ -14,6 +14,7 @@ const Photos = lazy(() => import("./pages/Photos"));
 const Interests = lazy(() => import("./pages/Interests"));
 const DeletedMembers = lazy(() => import("./pages/DeletedMembers"));
 const Plans = lazy(() => import("./pages/Plans"));
+const AddonPacks = lazy(() => import("./pages/AddonPacks"));
 const Payments = lazy(() => import("./pages/Payments"));
 const Reviews = lazy(() => import("./pages/Reviews"));
 const SuccessStories = lazy(() => import("./pages/SuccessStories"));
@@ -45,6 +46,7 @@ export default function App() {
               <Route path="/interests" element={<Interests />} />
               <Route path="/deleted-members" element={<DeletedMembers />} />
               <Route path="/plans" element={<Plans />} />
+              <Route path="/addon-packs" element={<AddonPacks />} />
               <Route path="/payments" element={<Payments />} />
               <Route path="/feedback" element={<Reviews />} />
               <Route path="/success-stories" element={<SuccessStories />} />

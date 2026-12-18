@@ -6,6 +6,7 @@ import {
   CreditCardOutlined,
   CrownOutlined,
   ExportOutlined,
+  FireOutlined,
   HeartOutlined,
   KeyOutlined,
   LogoutOutlined,
@@ -42,6 +43,7 @@ const sections = [
     title: "Business",
     items: [
       ["/plans", "Membership plans", <CrownOutlined />],
+      ["/addon-packs", "Add-on packs", <FireOutlined />],
       ["/payments", "Payments", <CreditCardOutlined />],
     ],
   },

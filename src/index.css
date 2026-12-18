@@ -1436,3 +1436,18 @@ a.mini-stat:hover {
 .photo-grid.small-tiles {
   grid-template-columns: repeat(auto-fill, minmax(130px, 180px));
 }
+
+.list-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.list-card-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
