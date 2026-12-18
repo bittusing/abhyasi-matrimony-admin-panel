@@ -45,6 +45,7 @@ export const admin = {
   get: (path, params) => request("GET", `chAdmin/${path}${query(params)}`),
   post: (path, body = {}) => request("POST", `chAdmin/${path}`, body),
   patch: (path, body) => request("PATCH", `chAdmin/${path}`, body),
+  put: (path, body) => request("PUT", `chAdmin/${path}`, body),
   delete: (path, body) => request("DELETE", `chAdmin/${path}`, body),
 };
 

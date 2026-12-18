@@ -18,6 +18,7 @@ const AddonPacks = lazy(() => import("./pages/AddonPacks"));
 const Payments = lazy(() => import("./pages/Payments"));
 const Reviews = lazy(() => import("./pages/Reviews"));
 const SuccessStories = lazy(() => import("./pages/SuccessStories"));
+const EmailTemplates = lazy(() => import("./pages/EmailTemplates"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const Settings = lazy(() => import("./pages/Settings"));
 
@@ -51,6 +52,7 @@ export default function App() {
               <Route path="/feedback" element={<Reviews />} />
               <Route path="/success-stories" element={<SuccessStories />} />
               <Route path="/notifications" element={<Notifications />} />
+              <Route path="/email-templates" element={<EmailTemplates />} />
               <Route path="/settings" element={<Settings />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
