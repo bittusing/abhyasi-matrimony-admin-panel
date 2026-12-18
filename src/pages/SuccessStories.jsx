@@ -68,7 +68,7 @@ export default function SuccessStories() {
     { title: "Member", dataIndex: "member", render: (member) => <MemberLink member={member} />, width: 200 },
     { title: "Story", dataIndex: "story", render: (_, row) => <Story row={row} /> },
     { title: "Status", dataIndex: "status", render: (status) => <Pill tone={STATUS[status]?.[1]}>{STATUS[status]?.[0] || status}</Pill>, width: 150 },
-    { title: "", key: "actions", width: 200, render: (_, row) => actions(row) },
+    { title: "Actions", key: "actions", width: 200, render: (_, row) => actions(row) },
   ];
 
   return (
