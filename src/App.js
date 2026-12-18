@@ -9,6 +9,7 @@ import { theme } from "./theme";
 const Overview = lazy(() => import("./pages/Overview"));
 const Members = lazy(() => import("./pages/Members"));
 const Member = lazy(() => import("./pages/Member"));
+const MemberEdit = lazy(() => import("./pages/MemberEdit"));
 const Verification = lazy(() => import("./pages/Verification"));
 const GoldBadge = lazy(() => import("./pages/GoldBadge"));
 const Photos = lazy(() => import("./pages/Photos"));
@@ -21,6 +22,7 @@ const Reviews = lazy(() => import("./pages/Reviews"));
 const SuccessStories = lazy(() => import("./pages/SuccessStories"));
 const EmailTemplates = lazy(() => import("./pages/EmailTemplates"));
 const Notifications = lazy(() => import("./pages/Notifications"));
+const LegalPages = lazy(() => import("./pages/LegalPages"));
 const Settings = lazy(() => import("./pages/Settings"));
 
 /** The server checks every call; this only avoids showing an empty page. */
@@ -43,6 +45,7 @@ export default function App() {
               <Route path="/" element={<Overview />} />
               <Route path="/members" element={<Members />} />
               <Route path="/members/:id" element={<Member />} />
+              <Route path="/members/:id/edit" element={<MemberEdit />} />
               <Route path="/verification" element={<Verification />} />
               <Route path="/gold-badge" element={<GoldBadge />} />
               <Route path="/photos" element={<Photos />} />
@@ -55,6 +58,7 @@ export default function App() {
               <Route path="/success-stories" element={<SuccessStories />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/email-templates" element={<EmailTemplates />} />
+              <Route path="/policies" element={<LegalPages />} />
               <Route path="/settings" element={<Settings />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

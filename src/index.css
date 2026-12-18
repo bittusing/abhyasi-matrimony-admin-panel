@@ -1696,3 +1696,85 @@ a.mini-stat:hover {
 .card-grid > .list-card {
   min-width: 0;
 }
+
+/* ---------- Member edit ---------- */
+.member-edit .ant-tabs-left > .ant-tabs-nav .ant-tabs-tab {
+  padding: 8px 16px;
+}
+
+.member-edit .ant-tabs-left > .ant-tabs-content-holder > .ant-tabs-content > .ant-tabs-tabpane {
+  padding-left: 20px;
+}
+
+.member-edit-picker + .ant-tabs > .ant-tabs-content-holder > .ant-tabs-content > .ant-tabs-tabpane {
+  padding-left: 0;
+}
+
+.member-edit-picker + .ant-tabs > .ant-tabs-content-holder {
+  border-left: 0;
+  margin-left: 0;
+}
+
+/* ---------- Policies ---------- */
+.legal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 1280px) {
+  .legal-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .legal-preview {
+    position: sticky;
+    top: 84px;
+    max-height: calc(100vh - 104px);
+    overflow: auto;
+  }
+}
+
+.legal-text {
+  font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.legal-preview-title {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.markdown {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.markdown h2 {
+  margin: 20px 0 8px;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.markdown h3 {
+  margin: 14px 0 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.markdown p {
+  margin: 0 0 10px;
+}
+
+.markdown ul,
+.markdown ol {
+  margin: 0 0 10px;
+  padding-left: 22px;
+}
+
+.markdown li {
+  margin-bottom: 4px;
+}

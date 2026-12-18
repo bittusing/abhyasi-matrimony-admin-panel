@@ -508,6 +508,9 @@ export default function Member() {
                   Verify member
                 </Button>
               )}
+              <Link to={`/members/${id}/edit`}>
+                <Button icon={<EditOutlined />}>Edit profile</Button>
+              </Link>
               <Button icon={<CrownOutlined />} onClick={() => setDialog("plan")}>
                 Give a plan
               </Button>

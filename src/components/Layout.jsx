@@ -6,6 +6,7 @@ import {
   CreditCardOutlined,
   CrownOutlined,
   ExportOutlined,
+  FileProtectOutlined,
   FireOutlined,
   HeartOutlined,
   IdcardOutlined,
@@ -59,7 +60,13 @@ const sections = [
       ["/email-templates", "Email templates", <MailOutlined />],
     ],
   },
-  { title: "System", items: [["/settings", "Settings", <SettingOutlined />]] },
+  {
+    title: "System",
+    items: [
+      ["/policies", "Policies", <FileProtectOutlined />],
+      ["/settings", "Settings", <SettingOutlined />],
+    ],
+  },
 ];
 const titles = Object.fromEntries(sections.flatMap(({ items }) => items.map(([path, label]) => [path, label])));
 
