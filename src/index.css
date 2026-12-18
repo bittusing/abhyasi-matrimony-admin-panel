@@ -1629,3 +1629,70 @@ a.mini-stat:hover {
     flex-direction: column;
   }
 }
+
+/* ---------- Gold Badge ---------- */
+.proof-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.proof-image {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.proof-image .ant-image-img {
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.proof-pdf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 92px;
+  height: 84px;
+  font-size: 12px;
+  text-align: center;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.proof-pdf .anticon {
+  font-size: 22px;
+}
+
+.quick-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.mail-chip.quick-reason {
+  font-family: inherit;
+  text-align: left;
+  white-space: normal;
+  border-radius: 12px;
+}
+
+/* A long phone and email line is cut short on a card instead of widening the page */
+.list-card-top > .member-cell {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-card-top > .status-pill {
+  flex-shrink: 0;
+}
+
+.card-grid > .list-card {
+  min-width: 0;
+}

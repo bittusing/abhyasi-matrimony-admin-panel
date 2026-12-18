@@ -10,6 +10,7 @@ const Overview = lazy(() => import("./pages/Overview"));
 const Members = lazy(() => import("./pages/Members"));
 const Member = lazy(() => import("./pages/Member"));
 const Verification = lazy(() => import("./pages/Verification"));
+const GoldBadge = lazy(() => import("./pages/GoldBadge"));
 const Photos = lazy(() => import("./pages/Photos"));
 const Interests = lazy(() => import("./pages/Interests"));
 const DeletedMembers = lazy(() => import("./pages/DeletedMembers"));
@@ -43,6 +44,7 @@ export default function App() {
               <Route path="/members" element={<Members />} />
               <Route path="/members/:id" element={<Member />} />
               <Route path="/verification" element={<Verification />} />
+              <Route path="/gold-badge" element={<GoldBadge />} />
               <Route path="/photos" element={<Photos />} />
               <Route path="/interests" element={<Interests />} />
               <Route path="/deleted-members" element={<DeletedMembers />} />

@@ -8,6 +8,7 @@ import {
   ExportOutlined,
   FireOutlined,
   HeartOutlined,
+  IdcardOutlined,
   KeyOutlined,
   LogoutOutlined,
   MailOutlined,
@@ -35,6 +36,7 @@ const sections = [
     items: [
       ["/members", "All members", <TeamOutlined />],
       ["/verification", "Verification", <SafetyCertificateOutlined />, "pendingMembers"],
+      ["/gold-badge", "Gold Badge", <IdcardOutlined />],
       ["/photos", "Photos", <PictureOutlined />],
       ["/interests", "Interests", <HeartOutlined />],
       ["/deleted-members", "Deleted members", <UserDeleteOutlined />],
