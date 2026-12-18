@@ -43,7 +43,7 @@ const sections = [
     title: "Business",
     items: [
       ["/plans", "Membership plans", <CrownOutlined />],
-      ["/addon-packs", "Add-on packs", <FireOutlined />],
+      ["/addon-packs", "Mini packs", <FireOutlined />],
       ["/payments", "Payments", <CreditCardOutlined />],
     ],
   },

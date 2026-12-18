@@ -14,9 +14,10 @@ import {
 } from "@ant-design/icons";
 import { Link, useNavigate } from "react-router-dom";
 import { MemberCell, StatCard } from "../components/bits";
+import MoneySummary from "../components/MoneySummary";
 import Page from "../components/Page";
 import useCounts from "../components/useCounts";
-import { formatDate, formatMoney, percent, plural, profileCode, timeAgo } from "../format";
+import { formatDate, percent, plural, profileCode, timeAgo } from "../format";
 import useLoad from "../useLoad";
 
 const greeting = () => {
@@ -213,7 +214,7 @@ export default function Overview() {
       </Page>
     );
   }
-  const { members, activity, revenue, reviews, signups } = data;
+  const { members, activity, reviews, signups } = data;
 
   return (
     <Page
@@ -244,6 +245,8 @@ export default function Overview() {
           <StatCard icon={<CrownOutlined />} tone="violet" label="Running plans" value={members.withPlan} hint={`${percent(members.withPlan, members.verified)}% of verified members`} to="/members?plan=active" />
           <StatCard icon={<ThunderboltOutlined />} tone="green" label="Active in 24 hours" value={members.activeToday} hint="Members who used the site or app" to="/members?sort=active" />
         </div>
+
+        <MoneySummary withRecent />
 
         <div className="grid grid-main">
           <SignupsChart days={signups} />
@@ -289,9 +292,6 @@ export default function Overview() {
               />
               <MiniStat icon={<TrophyOutlined />} label="Stories waiting" value={counts.pendingStories} to="/success-stories" />
               <MiniStat icon={<UserDeleteOutlined />} label="Deleted members" value={members.deleted} to="/deleted-members" />
-              {revenue.map(({ currency, amount, payments }) => (
-                <MiniStat key={currency} icon={<CrownOutlined />} label={`Earned (${currency})`} value={formatMoney(amount, currency)} note={plural(payments, "payment")} to="/payments?type=paid" />
-              ))}
             </div>
           </Card>
         </div>

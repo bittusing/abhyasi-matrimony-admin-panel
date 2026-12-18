@@ -25,12 +25,17 @@ const PurchaseStatus = ({ status }) => {
 };
 
 const rupees = (amount) => formatMoney(amount || 0, "INR");
-const NEW_PACK = { type: "spotlight", quantity: 1, price: 99, description: "", sortOrder: 0, active: true };
+const usd = (amount) => formatMoney(amount || 0, "USD");
+const NEW_PACK = { type: "spotlight", quantity: 1, price: 99, priceUsd: null, description: "", sortOrder: 0, active: true };
 
-const Price = ({ price, quantity }) => (
+/** Rupees for members in India, dollars for members abroad. */
+const Price = ({ price, priceUsd, quantity }) => (
   <div style={{ textAlign: "right" }}>
-    <b>{rupees(price)}</b>
+    <b className="nowrap">{rupees(price)}</b>
     {quantity > 1 && <div className="muted small nowrap">{rupees(Math.round(price / quantity))} each</div>}
+    <div className="nowrap" style={{ marginTop: 2 }}>
+      {priceUsd > 0 ? <b>{usd(priceUsd)}</b> : <span className="faint small">No $ price</span>}
+    </div>
   </div>
 );
 
@@ -98,7 +103,7 @@ export default function AddonPacks() {
     },
     { title: "Type", dataIndex: "type", render: (type) => <Pill tone="brand">{typeLabel(type)}</Pill> },
     { title: "Quantity", dataIndex: "quantity", align: "right" },
-    { title: "Price", dataIndex: "price", align: "right", render: (price, pack) => <Price price={price} quantity={pack.quantity} /> },
+    { title: "Price", dataIndex: "price", align: "right", render: (price, pack) => <Price price={price} priceUsd={pack.priceUsd} quantity={pack.quantity} /> },
     { title: "Position", dataIndex: "sortOrder", align: "right", render: (position) => position ?? 0 },
     { title: "On sale", key: "active", render: (_, pack) => onSale(pack) },
     { title: "Actions", key: "edit", align: "right", render: (_, pack) => editButton(pack) },
@@ -133,8 +138,8 @@ export default function AddonPacks() {
 
   return (
     <Page
-      title="Add-on packs"
-      subtitle="Kundli Milan, Spotlight and Super Interest packs members can buy without a plan. Paid purchases also show in Payments."
+      title="Mini packs"
+      subtitle="Kundli Milan, Spotlight and Super Interest packs members can buy without a plan. Members in India pay in ₹, members abroad in $. Paid purchases also show in Payments."
       error={error}
       onRetry={reload}
       extra={
@@ -163,7 +168,7 @@ export default function AddonPacks() {
                   {pack.quantity} × {typeLabel(pack.type)}
                 </div>
               </div>
-              <Price price={pack.price} quantity={pack.quantity} />
+              <Price price={pack.price} priceUsd={pack.priceUsd} quantity={pack.quantity} />
             </div>
             {pack.description && <div className="list-card-lines">{pack.description}</div>}
             <div className="list-card-actions">
@@ -244,11 +249,16 @@ export default function AddonPacks() {
               </Form.Item>
             </Col>
             <Col xs={12} sm={8}>
-              <Form.Item name="price" label="Price" rules={[{ required: true, message: "Required" }]}>
+              <Form.Item name="price" label="Price in India" rules={[{ required: true, message: "Required" }]}>
                 <InputNumber min={1} max={100000} precision={0} prefix="₹" style={{ width: "100%" }} />
               </Form.Item>
             </Col>
-            <Col xs={24} sm={8}>
+            <Col xs={12} sm={8}>
+              <Form.Item name="priceUsd" label="Price abroad" extra="Empty: not sold abroad.">
+                <InputNumber min={0} max={10000} precision={2} prefix="$" style={{ width: "100%" }} />
+              </Form.Item>
+            </Col>
+            <Col xs={12} sm={8}>
               <Form.Item name="sortOrder" label="Position" extra="Lower numbers come first.">
                 <InputNumber min={0} max={1000} precision={0} style={{ width: "100%" }} />
               </Form.Item>
