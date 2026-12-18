@@ -1,5 +1,5 @@
-import { Alert, App, Button, Card, Form, Input, Skeleton } from "antd";
-import { MailOutlined, MobileOutlined, PhoneOutlined } from "@ant-design/icons";
+import { Alert, App, Button, Card, Form, Input, Skeleton, Switch } from "antd";
+import { HeartOutlined, MailOutlined, MobileOutlined, PhoneOutlined } from "@ant-design/icons";
 import { admin } from "../api";
 import Page from "../components/Page";
 import useAction from "../components/useAction";
@@ -14,6 +14,24 @@ const SettingsForm = ({ path, initialValues, button, children }) => {
         {button}
       </Button>
     </Form>
+  );
+};
+
+/** Caste in the partner preference: when off, members cannot choose a caste and matches ignore the one saved. */
+const CasteSwitch = ({ on, onSaved }) => {
+  const { run, busy } = useAction();
+  const change = async (value) => {
+    if (await run(() => admin.post("settings", { castePreference: value }))) onSaved();
+  };
+  return (
+    <div className="setting-switch">
+      <Switch checked={on} loading={busy} onChange={change} aria-label="Caste in partner preference" />
+      <span>
+        {on
+          ? "On: members can choose the castes they prefer, and matches follow it."
+          : "Off: the caste field is hidden and matches ignore caste. Saved choices come back when you turn it on."}
+      </span>
+    </div>
   );
 };
 
@@ -85,21 +103,26 @@ const Section = ({ icon, title, text, children }) => (
 export default function Settings() {
   const { data, error, reload } = useLoad("settings");
   return (
-    <Page title="Settings" subtitle="Contact details, app version and email check." error={error} onRetry={reload}>
+    <Page title="Settings" subtitle="Contact details, caste preference, app version and email check." error={error} onRetry={reload}>
       {!data ? (
         !error && <Skeleton active />
       ) : (
         <div className="grid grid-2" style={{ alignItems: "start" }}>
-          <Section icon={<PhoneOutlined />} title="Support contact" text="Shown everywhere on the website and in the app: registration, help centre, footer and policies.">
-            <SettingsForm path="settings" initialValues={data.settings} button="Save contact">
-              <Form.Item name="supportEmail" label="Support email" rules={[{ required: true, type: "email" }]}>
-                <Input />
-              </Form.Item>
-              <Form.Item name="supportPhone" label="Support phone and WhatsApp" rules={[{ required: true, pattern: /^\+?[\d\s-]{8,20}$/, message: "For example +91-9876543210" }]}>
-                <Input />
-              </Form.Item>
-            </SettingsForm>
-          </Section>
+          <div className="stack">
+            <Section icon={<PhoneOutlined />} title="Support contact" text="Shown everywhere on the website and in the app: registration, help centre, footer and policies.">
+              <SettingsForm path="settings" initialValues={data.settings} button="Save contact">
+                <Form.Item name="supportEmail" label="Support email" rules={[{ required: true, type: "email" }]}>
+                  <Input />
+                </Form.Item>
+                <Form.Item name="supportPhone" label="Support phone and WhatsApp" rules={[{ required: true, pattern: /^\+?[\d\s-]{8,20}$/, message: "For example +91-9876543210" }]}>
+                  <Input />
+                </Form.Item>
+              </SettingsForm>
+            </Section>
+            <Section icon={<HeartOutlined />} title="Caste in partner preference" text="Whether members can choose a caste in their partner preference, on the website and in the app.">
+              <CasteSwitch on={data.settings?.castePreference !== false} onSaved={reload} />
+            </Section>
+          </div>
           <div className="stack">
             <Section icon={<MobileOutlined />} title="App version" text="One version for Android and iOS. Members with an older app must update before they can go on.">
               <AppVersionForm version={data.appVersion} appStore={data.appStore} onSaved={reload} />

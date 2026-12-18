@@ -1778,3 +1778,14 @@ a.mini-stat:hover {
 .markdown li {
   margin-bottom: 4px;
 }
+
+.setting-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.setting-switch > span {
+  color: var(--muted, #64748b);
+  line-height: 1.45;
+  min-width: 0;
+}
