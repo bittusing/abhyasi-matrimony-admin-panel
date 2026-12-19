@@ -23,6 +23,7 @@ const SuccessStories = lazy(() => import("./pages/SuccessStories"));
 const EmailTemplates = lazy(() => import("./pages/EmailTemplates"));
 const Notifications = lazy(() => import("./pages/Notifications"));
 const LegalPages = lazy(() => import("./pages/LegalPages"));
+const Dropdowns = lazy(() => import("./pages/Dropdowns"));
 const Settings = lazy(() => import("./pages/Settings"));
 
 /** The server checks every call; this only avoids showing an empty page. */
@@ -59,6 +60,7 @@ export default function App() {
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/email-templates" element={<EmailTemplates />} />
               <Route path="/policies" element={<LegalPages />} />
+              <Route path="/dropdowns" element={<Dropdowns />} />
               <Route path="/settings" element={<Settings />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

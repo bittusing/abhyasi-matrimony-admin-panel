@@ -7,6 +7,7 @@ import {
   CrownOutlined,
   ExportOutlined,
   FileProtectOutlined,
+  UnorderedListOutlined,
   FireOutlined,
   HeartOutlined,
   IdcardOutlined,
@@ -63,6 +64,7 @@ const sections = [
   {
     title: "System",
     items: [
+      ["/dropdowns", "Dropdown lists", <UnorderedListOutlined />],
       ["/policies", "Policies", <FileProtectOutlined />],
       ["/settings", "Settings", <SettingOutlined />],
     ],

@@ -1789,3 +1789,53 @@ a.mini-stat:hover {
   line-height: 1.45;
   min-width: 0;
 }
+
+/* Dropdown lists */
+.dropdown-groups .ant-tabs-nav {
+  margin-bottom: 12px;
+}
+.dropdown-lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.dropdown-count {
+  margin-left: 6px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.dropdown-note {
+  margin-bottom: 16px;
+}
+.dropdown-places {
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.dropdown-places .ant-select {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+.row-actions {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  word-break: break-all;
+}
+.dropdown-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.dropdown-card .row-actions {
+  justify-content: flex-start;
+}
+.dropdown-card .status-pill {
+  align-self: flex-start;
+}
