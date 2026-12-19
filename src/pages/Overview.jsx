@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Card, Empty, Segmented, Skeleton, Table, Tooltip } from "antd";
+import { Alert, Button, Card, Empty, Segmented, Skeleton, Table, Tooltip } from "antd";
 import {
   ArrowRightOutlined,
   CrownOutlined,
@@ -215,6 +215,7 @@ export default function Overview() {
     );
   }
   const { members, activity, reviews, signups } = data;
+  const waitingReports = (data.openReports || 0) + (data.blockReports || 0);
 
   return (
     <Page
@@ -231,6 +232,19 @@ export default function Overview() {
       }
     >
       <div className="stack">
+        {waitingReports > 0 && (
+          <Alert
+            type="warning"
+            showIcon
+            message={`${plural(waitingReports, "member report")} waiting`}
+            description={`${plural(data.openReports || 0, "report")} and ${plural(data.blockReports || 0, "block")}. Answer every report within 24 hours.`}
+            action={
+              <Button type="primary" onClick={() => navigate("/reports")}>
+                Review reports
+              </Button>
+            }
+          />
+        )}
         <div className="grid grid-4">
           <StatCard icon={<TeamOutlined />} label="All members" value={members.total} hint={`+${members.joinedWeek.toLocaleString("en-IN")} in the last 7 days`} to="/members" />
           <StatCard

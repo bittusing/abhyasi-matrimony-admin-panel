@@ -7,6 +7,7 @@ import {
   CrownOutlined,
   ExportOutlined,
   FileProtectOutlined,
+  FlagOutlined,
   UnorderedListOutlined,
   FireOutlined,
   HeartOutlined,
@@ -38,6 +39,7 @@ const sections = [
     items: [
       ["/members", "All members", <TeamOutlined />],
       ["/verification", "Verification", <SafetyCertificateOutlined />, "pendingMembers"],
+      ["/reports", "Reports", <FlagOutlined />, "openReports"],
       ["/gold-badge", "Gold Badge", <IdcardOutlined />],
       ["/photos", "Photos", <PictureOutlined />],
       ["/interests", "Interests", <HeartOutlined />],

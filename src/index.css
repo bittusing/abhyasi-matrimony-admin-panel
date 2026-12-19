@@ -1839,3 +1839,62 @@ a.mini-stat:hover {
 .dropdown-card .status-pill {
   align-self: flex-start;
 }
+
+/* Reports */
+.report-what {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 420px;
+}
+.report-what p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.report-message {
+  margin: 2px 0 0;
+  padding: 6px 10px;
+  border-left: 3px solid var(--border, #e5e7eb);
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 6px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.report-age {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  white-space: nowrap;
+}
+.text-critical {
+  color: #c62828;
+}
+.report-remove-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.report-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.report-photo {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+.report-photo img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.report-photo.chosen {
+  border-color: var(--brand, #c80f5f);
+}
