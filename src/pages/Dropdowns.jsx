@@ -17,16 +17,31 @@ const INDIA = "India";
 const Usage = ({ used }) =>
   used === null || used === undefined ? <span className="faint">—</span> : used ? <Pill tone="brand">{count(used)} {used === 1 ? "profile" : "profiles"}</Pill> : <Pill>Not used</Pill>;
 
-/** Name of a new option, or a new name for one. */
-function NameModal({ open, title, initial, where, onSave, onClose }) {
+/** The Hindi name members see: the admin's own, else the built-in draft, else the English one. */
+const HindiName = ({ item }) =>
+  item.names?.hi ? (
+    <span lang="hi">{item.names.hi}</span>
+  ) : item.defaults?.hi ? (
+    <Tooltip title="Built-in draft. Edit to write your own.">
+      <span lang="hi" className="faint">
+        {item.defaults.hi}
+      </span>
+    </Tooltip>
+  ) : (
+    <span className="faint">Shown in English</span>
+  );
+
+/** Name of a new option, or a new name for one, with its Hindi name when the list has one. */
+function NameModal({ open, title, initial, hindi, where, onSave, onClose }) {
   const [form] = Form.useForm();
   const [busy, setBusy] = useState(false);
+  const hindiName = hindi?.name || "";
   useEffect(() => {
-    if (open) form.setFieldsValue({ label: initial || "" });
-  }, [open, initial, form]);
-  const submit = async ({ label }) => {
+    if (open) form.setFieldsValue({ label: initial || "", hi: hindiName });
+  }, [open, initial, hindiName, form]);
+  const submit = async ({ label, hi }) => {
     setBusy(true);
-    const saved = await onSave(label);
+    const saved = await onSave(label, hindi ? { hi: hi || "" } : undefined);
     setBusy(false);
     if (saved) onClose();
   };
@@ -37,6 +52,16 @@ function NameModal({ open, title, initial, where, onSave, onClose }) {
         <Form.Item name="label" label="Name" rules={[{ required: true, whitespace: true, message: "Write a name" }, { max: 80 }]}>
           <Input autoFocus maxLength={80} showCount />
         </Form.Item>
+        {hindi && (
+          <Form.Item
+            name="hi"
+            label="Hindi name"
+            rules={[{ max: 80 }]}
+            extra={hindi.draft ? `Leave empty to show the built-in "${hindi.draft}".` : "Leave empty to show the English name."}
+          >
+            <Input lang="hi" maxLength={80} placeholder={hindi.draft || ""} />
+          </Form.Item>
+        )}
       </Form>
     </Modal>
   );
@@ -103,11 +128,10 @@ export default function Dropdowns() {
   const optionPath = (item) => `dropdowns/${listKey}/${encodeURIComponent(item.value)}`;
   const withPlace = (path) => (Object.keys(where).length ? `${path}?${new URLSearchParams(where)}` : path);
 
-  const save = async (label) => {
-    const done =
-      modal?.mode === "rename"
-        ? await run(() => admin.patch(optionPath(modal.item), { label, ...where }))
-        : await run(() => admin.post(`dropdowns/${listKey}`, { label, ...where }));
+  const hasHindi = current?.languages?.includes("hi");
+  const save = async (label, names) => {
+    const body = { label, ...(names && { names }), ...where };
+    const done = modal?.mode === "rename" ? await run(() => admin.patch(optionPath(modal.item), body)) : await run(() => admin.post(`dropdowns/${listKey}`, body));
     if (done) refresh();
     return done;
   };
@@ -138,8 +162,8 @@ export default function Dropdowns() {
   };
   const actions = (item) => (
     <div className="row-actions">
-      <Button size="small" type="text" icon={<EditOutlined />} onClick={() => setModal({ mode: "rename", item })} aria-label={`Rename ${item.label}`}>
-        Rename
+      <Button size="small" type="text" icon={<EditOutlined />} onClick={() => setModal({ mode: "rename", item })} aria-label={`${hasHindi ? "Edit" : "Rename"} ${item.label}`}>
+        {hasHindi ? "Edit" : "Rename"}
       </Button>
       {deleteButton(item)}
     </div>
@@ -147,6 +171,7 @@ export default function Dropdowns() {
 
   const columns = [
     { title: "Name", dataIndex: "label", render: (label) => <strong>{label}</strong> },
+    ...(hasHindi ? [{ title: "Hindi", key: "hi", render: (_, item) => <HindiName item={item} /> }] : []),
     { title: "Code", dataIndex: "value", render: (value) => <span className="faint mono">{String(value)}</span> },
     { title: "Used by", dataIndex: "used", width: 150, render: (used) => <Usage used={used} /> },
     { title: "", key: "actions", align: "right", width: 200, render: (_, item) => actions(item) },
@@ -225,6 +250,11 @@ export default function Dropdowns() {
                 <div className="dropdown-card">
                   <div>
                     <strong>{item.label}</strong>
+                    {hasHindi && (
+                      <div className="small">
+                        <HindiName item={item} />
+                      </div>
+                    )}
                     <div className="faint small mono">{String(item.value)}</div>
                   </div>
                   <Usage used={item.used} />
@@ -236,8 +266,9 @@ export default function Dropdowns() {
 
           <NameModal
             open={Boolean(modal)}
-            title={modal?.mode === "rename" ? `Rename "${modal.item.label}"` : `Add ${current?.title.toLowerCase()}`}
+            title={modal?.mode === "rename" ? `${hasHindi ? "Edit" : "Rename"} "${modal.item.label}"` : `Add ${current?.title.toLowerCase()}`}
             initial={modal?.mode === "rename" ? modal.item.label : ""}
+            hindi={hasHindi ? (modal?.mode === "rename" ? { name: modal.item.names?.hi, draft: modal.item.defaults?.hi } : {}) : undefined}
             where={modal?.mode === "rename" ? "Members who chose it will see the new name at once." : placeText}
             onSave={save}
             onClose={() => setModal(null)}
