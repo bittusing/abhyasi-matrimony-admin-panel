@@ -579,8 +579,9 @@ a.stat-card:hover {
 
 @media (max-width: 767px) {
   .filter-row .search-input {
-    flex: 1;
-    min-width: 0;
+    /* at least room to type; the buttons wrap below when the row is full */
+    flex: 1 1 160px;
+    min-width: 160px;
     width: auto !important;
   }
 }
